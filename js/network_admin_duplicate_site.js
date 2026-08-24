@@ -48,7 +48,6 @@ window.MUCD_Admin = window.MUCD_Admin || {};
             minimumInputLength: 1,
             templateResult: app.format_sites,
             templateSelection: function( result ) { return result.text; },
-            escapeMarkup: function( markup ) { return markup; },
             ajax: {
                 url : ajaxurl,
                 cache : false,
@@ -66,16 +65,29 @@ window.MUCD_Admin = window.MUCD_Admin || {};
             return site.text;
         }
 
-        var markup = '<div class="site-wrapper clearfix">'
-            + '<span>' + site.text + '</span>'
-            + '<br><strong>'+ l10n.blogname +'</strong>: ' + site.details.blogname
-            + ', <strong>'+ l10n.the_id +'</strong>: ' + site.id
-            + ', <strong>'+ l10n.post_count +'</strong>: ' + site.details.post_count
-            + ', <strong>'+ l10n.is_public +'</strong>: ' + ( 1 == site.details['public'] ? l10n.yes : l10n.no )
-            + ', <strong>'+ l10n.is_archived +'</strong>: ' + ( 1 == site.details.archived  ? l10n.yes : l10n.no )
-            + '</div>';
+        var details = [
+            [ l10n.blogname, site.details.blogname ],
+            [ l10n.the_id, site.id ],
+            [ l10n.post_count, site.details.post_count ],
+            [ l10n.is_public, 1 == site.details['public'] ? l10n.yes : l10n.no ],
+            [ l10n.is_archived, 1 == site.details.archived ? l10n.yes : l10n.no ]
+        ];
 
-        return markup;
+        // Built as DOM nodes: site titles are user input, and select2 escapes markup only when
+        // a template returns a string.
+        var $wrapper = $( '<div class="site-wrapper clearfix"></div>' )
+            .append( $( '<span></span>' ).text( site.text ) )
+            .append( '<br>' );
+
+        $.each( details, function( i, detail ) {
+            if ( i ) {
+                $wrapper.append( document.createTextNode( ', ' ) );
+            }
+            $wrapper.append( $( '<strong></strong>' ).text( detail[0] ) );
+            $wrapper.append( document.createTextNode( ': ' + detail[1] ) );
+        });
+
+        return $wrapper;
     };
 
     // Handle setting up our ajax data

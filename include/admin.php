@@ -513,8 +513,6 @@ if ( ! class_exists( 'MUCD_Admin' ) ) {
 				$data['newdomain'] = $newdomain;
 				$data['path']      = $path;
 
-				$data['public'] = ! isset( $data['private'] );
-
 				// Network
 				$data['network_id'] = $current_site->id;
 

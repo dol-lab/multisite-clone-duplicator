@@ -32,7 +32,7 @@ if ( class_exists( 'MUCD_Functions' ) && ! class_exists( 'Site_Duplicate_Subcomm
 		 * : Network to associate new site with. Defaults to current network (typically 1).
 		 *
 		 * [--private]
-		 * : If set, the new site will be non-public (not indexed)
+		 * : If set, the new site will be non-public (not indexed). Defaults to the source site's privacy.
 		 *
 		 * [--porcelain]
 		 * : If set, only the site id will be output on success.
@@ -78,8 +78,6 @@ if ( class_exists( 'MUCD_Functions' ) && ! class_exists( 'Site_Duplicate_Subcomm
 				$network = $current_site;
 			}
 			$network_id = $network->id;
-
-			$public = ! isset( $assoc_args['private'] );
 
 			// Sanitize
 			if ( preg_match( '|^([a-zA-Z0-9-])+$|', $base ) ) {
@@ -155,9 +153,13 @@ if ( class_exists( 'MUCD_Functions' ) && ! class_exists( 'Site_Duplicate_Subcomm
 				'from_site_id' => $source,
 				'newdomain'    => $newdomain,
 				'path'         => $path,
-				'public'       => $public,
 				'network_id'   => $network_id,
 			);
+
+			// Without --private the clone inherits the source's privacy.
+			if ( isset( $assoc_args['private'] ) ) {
+				$data['public'] = 0;
+			}
 
 			$wpdb->hide_errors();
 			$form_message = MUCD_Duplicate::duplicate_site( $data );

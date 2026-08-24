@@ -48,8 +48,10 @@ if ( ! class_exists( 'MUCD_Duplicate' ) ) {
 			$from_site_id = $data['from_site_id'];
 			$keep_users   = $data['keep_users'];
 			$copy_file    = $data['copy_files'];
-			$public       = $data['public'];
 			$network_id   = $data['network_id'];
+
+			// A clone inherits the source's privacy unless the caller asks for something else.
+			$public = isset( $data['public'] ) ? (int) $data['public'] : self::get_site_privacy( $from_site_id );
 
 			self::write_log( 'Start site duplication : from site ' . $from_site_id );
 			self::write_log( 'Admin email : ' . $email );
@@ -95,6 +97,10 @@ if ( ! class_exists( 'MUCD_Duplicate' ) ) {
 			$result = MUCD_Data::copy_data( $from_site_id, $to_site_id );
 			do_action( 'mucd_after_copy_data', $from_site_id, $to_site_id );
 
+			// The options table is copied by raw SQL, so core's blog_public -> wp_blogs.public
+			// sync never fires: align the two by hand, on the more restrictive of both values.
+			self::sync_privacy( $to_site_id, $public );
+
 			// Copy Site - Users
 			if ( 'yes' === $keep_users ) {
 				do_action( 'mucd_before_copy_users', $from_site_id, $to_site_id );
@@ -111,6 +117,36 @@ if ( ! class_exists( 'MUCD_Duplicate' ) ) {
 
 			wp_cache_flush();
 			return $form_message;
+		}
+
+		/**
+		 * Privacy of a site, as stored in wp_blogs.public (the value the network reads at runtime).
+		 *
+		 * @since 1.5.4
+		 * @param  int $site_id the site
+		 * @return int privacy value, or 0 (private) when the site is unknown
+		 */
+		public static function get_site_privacy( $site_id ) {
+			$details = get_blog_details( $site_id, false );
+
+			return $details ? (int) $details->public : 0;
+		}
+
+		/**
+		 * Aligns wp_blogs.public of the new site with its (copied) blog_public option
+		 *
+		 * @since 1.5.4
+		 * @param  int $to_site_id  new site id
+		 * @param  int $created_with privacy the site was created with
+		 */
+		public static function sync_privacy( $to_site_id, $created_with ) {
+			$copied  = (int) get_blog_option( $to_site_id, 'blog_public', $created_with );
+			$privacy = min( $copied, (int) $created_with );
+
+			update_blog_status( $to_site_id, 'public', $privacy );
+			update_blog_option( $to_site_id, 'blog_public', $privacy );
+
+			self::write_log( 'Privacy : ' . $privacy );
 		}
 
 		/**
