@@ -3,7 +3,7 @@
 * Tags: duplicate, clone, copy, duplication, duplicator, factory, multisite, site, blog, network, wpmu, new blog
 * Requires at least: 4.0.0
 * Tested up to: 5.0.0
-* Stable tag: 1.5.3
+* Stable tag: 1.5.3.1
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,9 @@ Screenshots on
 [wordpress.org](https://fr.wordpress.org/plugins/multisite-clone-duplicator/screenshots/)
 
 ## Changelog
+
+### 1.5.3.1
+* Fork: escape and sanitize posted form values on the duplicate page (reflected XSS, CVE-2025-52760), escape all admin output, capability check on the site search
 
 ### 1.5.3
 * Test compatibily with Wordpress 5.0.0
