@@ -7,6 +7,7 @@
  * Author URI:          https://github.com/globalis-ms/multisite-clone-duplicator
  *
  * Version:             1.5.3
+ * Text Domain:         multisite-clone-duplicator
  * Requires at least:   4.0.0
  * Tested up to:        5.0.0
  *
